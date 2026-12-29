@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joyeux anniversaire Fatou</title>
+<meta name="claude:search" content="Une carte d'anniversaire animée pour Fatou Mbengue. On ouvre la surprise pour découvrir des fleurs et pétales roses en vidéo, un message et une pluie de confettis.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{height:100vh;height:100dvh;overflow:hidden;background:#24030f;color:#fff3ec;font-family:'Cormorant Garamond',Georgia,serif;text-align:center}
+.plein{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<style>
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#fond{filter:blur(24px) brightness(.6);transform:scale(1.1)}
+@media (min-aspect-ratio:3/4){#vid{object-fit:contain}}
+#fete{opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
+.ouvert #fete{opacity:1;visibility:visible}
+#carte{background:radial-gradient(closest-side,rgba(30,2,12,.82),rgba(30,2,12,.55) 70%,transparent)}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(48px,13vw,84px);line-height:1.15;color:#ffc4d6;text-shadow:0 3px 16px #000}
+h1 span{display:inline-block;opacity:0}
+.ouvert h1 span{animation:monte .6s forwards}
+.msg{max-width:330px;font-size:clamp(19px,5vw,23px);line-height:1.45;margin-top:18px;opacity:0;text-shadow:0 2px 10px #000}
+.ouvert .msg{animation:monte 1.2s 2.6s forwards}
+.sig{font-style:italic;color:#e9c46a;margin-top:14px}
+.ouvert .sig{animation-delay:3.8s}
+@keyframes monte{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+<div id="fete">
+  <video id="fond" src="fleurs.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
+  <video id="vid" src="fleurs.mp4" muted loop playsinline preload="auto" aria-label="Pétales roses sous un ciel ensoleillé"></video>
+  <div class="plein" id="carte">
+    <h1 id="titre" aria-label="Joyeux anniversaire Fatou !"></h1>
+    <p class="msg">Fatou Mbengue, que cette nouvelle année t'apporte la santé, le bonheur, la réussite et plein de beaux moments. Tu mérites les plus belles fleurs du monde 🌹</p>
+    <p class="msg sig">Avec toute mon amitié 💗</p>
+  </div>
+</div>
+<style>
+#accueil{background:radial-gradient(circle,#5a0b24,#1c020b);transition:opacity .8s,visibility .8s}
+.ouvert #accueil{opacity:0;visibility:hidden}
+.cadeau{font-size:96px;animation:saute 1.6s infinite}
+@keyframes saute{50%{transform:translateY(-16px) rotate(6deg)}}
+#accueil p{font-size:24px;margin:18px 0 28px}
+button{font:500 21px 'Cormorant Garamond',Georgia,serif;padding:14px 34px;border:1px solid #e9c46a;border-radius:40px;background:#c2143a;color:#fff;cursor:pointer;box-shadow:0 8px 28px #0008}
+canvas{position:fixed;inset:0;pointer-events:none}
+</style>
+<div class="plein" id="accueil">
+  <div class="cadeau" aria-hidden="true">🎁</div>
+  <p>Fatou, une surprise t'attend…</p>
+  <button id="ouvrir">Ouvrir ma surprise</button>
+</div>
+<canvas id="c"></canvas>
+<script>
+const titre=document.getElementById('titre');let i=0;
+['Joyeux','anniversaire','Fatou !'].forEach(mot=>{
+  const bloc=document.createElement('div');
+  [...mot].forEach(l=>{const s=document.createElement('span');s.textContent=l===' '?'\u00a0':l;s.style.animationDelay=(.6+i++*.07)+'s';bloc.append(s)});
+  titre.append(bloc);
+});
+const c=document.getElementById('c'),x=c.getContext('2d');
+function confettis(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  c.width=innerWidth;c.height=innerHeight;
+  const col=['#e8173d','#ff8cb4','#e9c46a','#fff3ec'];
+  const p=Array.from({length:160},(_,k)=>({x:c.width/2,y:c.height*.6,vx:(Math.random()-.5)*14,vy:-Math.random()*16-3,c:col[k%4],a:Math.random()*6}));
+  let t=0;(function f(){
+    x.clearRect(0,0,c.width,c.height);
+    p.forEach(q=>{q.vy+=.3;q.vx*=.98;q.vy*=.98;q.x+=q.vx;q.y+=q.vy;q.a+=.15;
+      x.save();x.translate(q.x,q.y);x.rotate(q.a);x.fillStyle=q.c;x.fillRect(-4,-3,8,6);x.restore()});
+    if(++t<260)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+document.getElementById('ouvrir').onclick=()=>{
+  document.querySelectorAll('video').forEach(v=>v.play().catch(()=>{}));
+  document.body.classList.add('ouvert');
+  confettis();
+};
+</script>
+</body>
+</html>
